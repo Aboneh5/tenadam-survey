@@ -56,7 +56,7 @@ export default function DashboardPage() {
     return (
       <div className="min-h-full flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-700 mx-auto"></div>
           <p className="mt-4 text-gray-600">Loading...</p>
         </div>
       </div>
@@ -71,7 +71,7 @@ export default function DashboardPage() {
           <p className="text-gray-600 mb-4">Please sign in to access the dashboard.</p>
           <a
             href="/auth/signin"
-            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
+            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-teal-700 hover:bg-teal-800"
           >
             Sign In
           </a>
@@ -118,7 +118,7 @@ export default function DashboardPage() {
               Welcome back, {user.name}!
             </h1>
             <p className="mt-1 text-sm text-gray-500">
-              Here's what's happening with your organization's culture assessment.
+              Here's what's happening with your organization's assessment progress.
             </p>
           </div>
 

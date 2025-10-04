@@ -14,8 +14,15 @@ export function DashboardHeader({ user, organization }: DashboardHeaderProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-6">
           <div className="flex items-center">
-            <div className="flex-shrink-0">
-              <h1 className="text-2xl font-bold text-gray-900">OCAI Hub</h1>
+            <div className="flex-shrink-0 flex items-center space-x-3">
+              <img
+                src="/tenadam-logo.png"
+                alt="Tenadam Logo"
+                width={32}
+                height={32}
+                className="object-contain"
+              />
+              <h1 className="text-2xl font-bold text-gray-900">Assessment Hub</h1>
             </div>
             {organization && (
               <div className="ml-6">
@@ -33,7 +40,7 @@ export function DashboardHeader({ user, organization }: DashboardHeaderProps) {
               <span className="text-sm font-medium text-gray-700">
                 {user.name}
               </span>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
                 {user.role.replace('_', ' ')}
               </span>
             </div>

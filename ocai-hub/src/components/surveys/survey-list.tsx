@@ -20,11 +20,11 @@ export function SurveyList({ surveys, userRole }: SurveyListProps) {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'OPEN':
-        return 'bg-green-100 text-green-800'
+        return 'bg-emerald-100 text-emerald-800'
       case 'CLOSED':
         return 'bg-gray-100 text-gray-800'
       case 'DRAFT':
-        return 'bg-yellow-100 text-yellow-800'
+        return 'bg-amber-100 text-amber-800'
       default:
         return 'bg-gray-100 text-gray-800'
     }
@@ -42,7 +42,7 @@ export function SurveyList({ surveys, userRole }: SurveyListProps) {
           <BarChart3 className="mx-auto h-12 w-12 text-gray-400" />
           <h3 className="mt-2 text-sm font-medium text-gray-900">No surveys</h3>
           <p className="mt-1 text-sm text-gray-500">
-            Get started by creating a new survey.
+            Get started by creating a new assessment.
           </p>
         </div>
       ) : (
@@ -94,14 +94,14 @@ export function SurveyList({ surveys, userRole }: SurveyListProps) {
                     {survey.status === 'OPEN' && (
                       <Link
                         href={`/surveys/${survey.id}/respond`}
-                        className="bg-blue-600 text-white px-3 py-1 rounded-md text-sm font-medium hover:bg-blue-700"
+                        className="bg-teal-700 text-white px-3 py-1 rounded-md text-sm font-medium hover:bg-teal-800"
                       >
-                        Take Survey
+                        Take Assessment
                       </Link>
                     )}
                     <Link
                       href={`/surveys/${survey.id}`}
-                      className="text-blue-600 hover:text-blue-500 text-sm font-medium"
+                      className="text-teal-700 hover:text-teal-800 text-sm font-medium"
                     >
                       View
                     </Link>

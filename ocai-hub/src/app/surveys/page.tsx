@@ -12,15 +12,15 @@ export default async function SurveysPage() {
   })
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50">
       <div className="bg-white shadow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="py-6">
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Culture Assessment Surveys</h1>
+                <h1 className="text-2xl font-bold text-gray-900">Assessment Surveys</h1>
                 <p className="mt-1 text-sm text-gray-500">
-                  Participate in organizational culture assessments
+                  Participate in organizational assessments powered by Tenadam
                 </p>
               </div>
             </div>
@@ -38,8 +38,8 @@ export default async function SurveysPage() {
                 </h3>
                 <p className="text-sm text-gray-600 mb-4">
                   Status: <span className={`font-medium ${
-                    survey.status === 'OPEN' ? 'text-green-600' : 
-                    survey.status === 'DRAFT' ? 'text-yellow-600' : 'text-red-600'
+                    survey.status === 'OPEN' ? 'text-emerald-600' : 
+                    survey.status === 'DRAFT' ? 'text-amber-600' : 'text-red-600'
                   }`}>
                     {survey.status}
                   </span>
@@ -50,9 +50,9 @@ export default async function SurveysPage() {
                 {survey.status === 'OPEN' && (
                   <a
                     href={`/surveys/${survey.id}/respond`}
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-teal-700 hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
                   >
-                    Take Survey
+                    Take Assessment
                   </a>
                 )}
               </div>

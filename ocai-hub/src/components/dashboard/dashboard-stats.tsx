@@ -13,29 +13,29 @@ export function DashboardStats({ surveys, responses, organization }: DashboardSt
         </h3>
         
         <dl className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-          <div className="px-4 py-5 bg-gray-50 rounded-lg overflow-hidden sm:p-6">
-            <dt className="text-sm font-medium text-gray-500 truncate">
-              Total Surveys
+          <div className="px-4 py-5 bg-teal-50 rounded-lg overflow-hidden sm:p-6">
+            <dt className="text-sm font-medium text-teal-700 truncate">
+              Total Assessments
             </dt>
-            <dd className="mt-1 text-3xl font-semibold text-gray-900">
+            <dd className="mt-1 text-3xl font-semibold text-teal-900">
               {surveys}
             </dd>
           </div>
           
-          <div className="px-4 py-5 bg-gray-50 rounded-lg overflow-hidden sm:p-6">
-            <dt className="text-sm font-medium text-gray-500 truncate">
+          <div className="px-4 py-5 bg-emerald-50 rounded-lg overflow-hidden sm:p-6">
+            <dt className="text-sm font-medium text-emerald-700 truncate">
               Total Responses
             </dt>
-            <dd className="mt-1 text-3xl font-semibold text-gray-900">
+            <dd className="mt-1 text-3xl font-semibold text-emerald-900">
               {responses}
             </dd>
           </div>
           
-          <div className="px-4 py-5 bg-gray-50 rounded-lg overflow-hidden sm:p-6">
-            <dt className="text-sm font-medium text-gray-500 truncate">
+          <div className="px-4 py-5 bg-slate-50 rounded-lg overflow-hidden sm:p-6">
+            <dt className="text-sm font-medium text-slate-700 truncate">
               Response Rate
             </dt>
-            <dd className="mt-1 text-3xl font-semibold text-gray-900">
+            <dd className="mt-1 text-3xl font-semibold text-slate-900">
               {surveys > 0 ? Math.round((responses / surveys) * 100) : 0}%
             </dd>
           </div>

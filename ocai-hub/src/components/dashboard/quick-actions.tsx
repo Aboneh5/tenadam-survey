@@ -8,10 +8,10 @@ interface QuickActionsProps {
 export function QuickActions({ userRole }: QuickActionsProps) {
   const actions = [
     {
-      name: 'Create Survey',
+      name: 'Create Assessment',
       href: '/surveys/new',
       icon: Plus,
-      description: 'Start a new culture assessment',
+      description: 'Start a new assessment',
       available: ['ORG_ADMIN', 'FACILITATOR'].includes(userRole),
     },
     {
@@ -51,9 +51,9 @@ export function QuickActions({ userRole }: QuickActionsProps) {
               <Link
                 key={action.name}
                 href={action.available ? action.href : '#'}
-                className={`block p-4 rounded-lg border ${
+                className={`block p-4 rounded-lg border transition-colors ${
                   action.available
-                    ? 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                    ? 'border-gray-200 hover:border-teal-300 hover:bg-teal-50'
                     : 'border-gray-100 bg-gray-50 opacity-50 cursor-not-allowed'
                 }`}
               >

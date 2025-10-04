@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { BarChart3, Mail, Lock, Key, AlertCircle, Loader2 } from 'lucide-react'
+import { Mail, Lock, Key, AlertCircle, Loader2 } from 'lucide-react'
 
 type LoginMode = 'credentials' | 'accesskey'
 
@@ -82,17 +82,23 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50 flex flex-col">
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <Link href="/" className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg">
-              <BarChart3 className="w-6 h-6 text-white" />
+            <div className="w-10 h-10 flex items-center justify-center">
+              <img
+                src="/tenadam-logo.png"
+                alt="Tenadam Logo"
+                width={40}
+                height={40}
+                className="object-contain"
+              />
             </div>
             <div>
               <h1 className="text-xl font-bold text-gray-900">Assessment Hub</h1>
-              <p className="text-xs text-indigo-600 font-medium">by Tenadam</p>
+              <p className="text-xs text-teal-700 font-medium">by Tenadam Training, Consultancy & Research PLC</p>
             </div>
           </Link>
         </div>
@@ -105,7 +111,7 @@ export default function SignInPage() {
             Welcome Back
           </h2>
           <p className="text-center text-sm text-gray-600">
-            Sign in to access your assessment platform
+            Sign in to access Tenadam's comprehensive assessment platform
           </p>
         </div>
 
@@ -117,7 +123,7 @@ export default function SignInPage() {
                 onClick={() => setMode('credentials')}
                 className={`py-4 px-4 text-sm font-medium rounded-tl-lg transition-colors ${
                   mode === 'credentials'
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-teal-700 text-white'
                     : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                 }`}
               >
@@ -128,7 +134,7 @@ export default function SignInPage() {
                 onClick={() => setMode('accesskey')}
                 className={`py-4 px-4 text-sm font-medium rounded-tr-lg transition-colors ${
                   mode === 'accesskey'
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-teal-700 text-white'
                     : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                 }`}
               >
@@ -155,7 +161,7 @@ export default function SignInPage() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="appearance-none block w-full px-3 py-2 pl-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="appearance-none block w-full px-3 py-2 pl-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
                       placeholder="admin@tenadam.com"
                     />
                     <Mail className="w-5 h-5 text-gray-400 absolute left-3 top-2.5" />
@@ -175,7 +181,7 @@ export default function SignInPage() {
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="appearance-none block w-full px-3 py-2 pl-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="appearance-none block w-full px-3 py-2 pl-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
                       placeholder="••••••••"
                     />
                     <Lock className="w-5 h-5 text-gray-400 absolute left-3 top-2.5" />
@@ -193,7 +199,7 @@ export default function SignInPage() {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     {isLoading ? (
                       <>
@@ -206,9 +212,9 @@ export default function SignInPage() {
                   </button>
                 </div>
 
-                <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <p className="text-xs font-semibold text-blue-900 mb-2">Demo Credentials:</p>
-                  <div className="space-y-1 text-xs text-blue-800">
+                <div className="mt-6 bg-teal-50 border border-teal-200 rounded-lg p-4">
+                  <p className="text-xs font-semibold text-teal-900 mb-2">Demo Credentials:</p>
+                  <div className="space-y-1 text-xs text-teal-800">
                     <div>• <strong>Admin:</strong> admin@tenadam.com / admin123</div>
                     <div>• <strong>Facilitator:</strong> facilitator@acme.com / facilitator123</div>
                   </div>
@@ -228,7 +234,7 @@ export default function SignInPage() {
                       required
                       value={accessKey}
                       onChange={(e) => setAccessKey(e.target.value.toUpperCase())}
-                      className="appearance-none block w-full px-3 py-2 pl-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm uppercase font-mono tracking-wider"
+                      className="appearance-none block w-full px-3 py-2 pl-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm uppercase font-mono tracking-wider"
                       placeholder="ACME2024"
                       maxLength={20}
                     />
@@ -250,7 +256,7 @@ export default function SignInPage() {
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
                       placeholder="John Doe"
                     />
                   </div>
@@ -270,7 +276,7 @@ export default function SignInPage() {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     {isLoading ? (
                       <>
@@ -283,9 +289,9 @@ export default function SignInPage() {
                   </button>
                 </div>
 
-                <div className="mt-6 bg-green-50 border border-green-200 rounded-lg p-4">
-                  <p className="text-xs font-semibold text-green-900 mb-2">Demo Access Keys:</p>
-                  <div className="space-y-1 text-xs text-green-800">
+                <div className="mt-6 bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                  <p className="text-xs font-semibold text-emerald-900 mb-2">Demo Access Keys:</p>
+                  <div className="space-y-1 text-xs text-emerald-800">
                     <div>• <strong>ACME2024</strong> - Full access (OCAI + Baldrige)</div>
                     <div>• <strong>OCAI001</strong> - OCAI only</div>
                   </div>
@@ -296,7 +302,7 @@ export default function SignInPage() {
 
           {/* Back to home */}
           <div className="mt-6 text-center">
-            <Link href="/" className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+            <Link href="/" className="text-sm text-teal-700 hover:text-teal-800 font-medium">
               ← Back to home
             </Link>
           </div>
