@@ -23,12 +23,14 @@ async function main() {
   console.log('✅ Created organization:', organization.name)
 
   // Create sample users
-  const adminUser = await prisma.user.create({
+  const hashedPassword = await bcrypt.hash('password123', 10)
+
+  const systemAdmin = await prisma.user.create({
     data: {
-      name: 'Admin User',
-      email: 'admin@acme.com',
-      role: 'ORG_ADMIN',
-      organizationId: organization.id,
+      name: 'System Admin',
+      email: 'admin@tenadam.com',
+      password: hashedPassword,
+      role: 'SYSTEM_ADMIN',
     },
   })
 
@@ -36,6 +38,7 @@ async function main() {
     data: {
       name: 'Facilitator User',
       email: 'facilitator@acme.com',
+      password: hashedPassword,
       role: 'FACILITATOR',
       organizationId: organization.id,
     },
@@ -50,7 +53,7 @@ async function main() {
     },
   })
 
-  console.log('✅ Created users:', [adminUser, facilitatorUser, employeeUser].map(u => u.name))
+  console.log('✅ Created users:', [systemAdmin, facilitatorUser, employeeUser].map(u => u.name))
 
   // Create sample survey
   const survey = await prisma.survey.create({

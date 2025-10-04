@@ -7,7 +7,7 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
+  url      = env("DATABASE_URL")
 }
 
 model Organization {
@@ -64,6 +64,8 @@ model User {
   comments     Comment[]
   workshops    Workshop[]
   createdOrganizations Organization[] @relation("CreatedBy")
+  baldrigeResponses BaldrigeResponse[]
+  baldrigeProgress BaldrigeProgress[]
 
   @@map("users")
 }
@@ -89,6 +91,8 @@ model Survey {
   aggregates   Aggregate[]
   reports      Report[]
   workshops    Workshop[]
+  baldrigeResponses BaldrigeResponse[]
+  baldrigeProgress BaldrigeProgress[]
 
   @@map("surveys")
 }
@@ -341,4 +345,85 @@ model Intervention {
   updatedAt   DateTime @updatedAt
 
   @@map("interventions")
+}
+
+// ==================== BALDRIGE ASSESSMENT MODELS ====================
+
+model BaldrigeCategory {
+  id            String                @id @default(cuid())
+  name          String                @unique
+  displayOrder  Int                   @unique
+  description   String?
+  totalPoints   Int                   @default(0) // Total points for this category
+  subcategories BaldrigeSubcategory[]
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  @@map("baldrige_categories")
+}
+
+model BaldrigeSubcategory {
+  id           String             @id @default(cuid())
+  name         String
+  displayOrder Int
+  description  String?
+  points       Int                @default(0) // Points allocated to this subcategory
+  categoryId   String
+  category     BaldrigeCategory   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  questions    BaldrigeQuestion[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@unique([categoryId, displayOrder])
+  @@map("baldrige_subcategories")
+}
+
+model BaldrigeQuestion {
+  id            String              @id @default(cuid())
+  itemCode      String              @unique // e.g., "1.1a(1)", "P1.a(1)"
+  questionText  String
+  orderIndex    Int
+  instructions  String?
+  metadata      Json?
+  subcategoryId String
+  subcategory   BaldrigeSubcategory @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
+  responses     BaldrigeResponse[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@unique([subcategoryId, orderIndex])
+  @@map("baldrige_questions")
+}
+
+model BaldrigeResponse {
+  id           String           @id @default(cuid())
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId   String
+  question     BaldrigeQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  surveyId     String?
+  survey       Survey?          @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  responseText String           // Long-form text response
+  timeSpent    Int              @default(0) // Time spent in seconds
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([userId, questionId, surveyId])
+  @@map("baldrige_responses")
+}
+
+model BaldrigeProgress {
+  id                  String   @id @default(cuid())
+  userId              String
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  surveyId            String?
+  survey              Survey?  @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  completedQuestions  Json     @default("[]") // Array of question IDs stored as JSON
+  isCompleted         Boolean  @default(false)
+  completedAt         DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([userId, surveyId])
+  @@map("baldrige_progress")
 }

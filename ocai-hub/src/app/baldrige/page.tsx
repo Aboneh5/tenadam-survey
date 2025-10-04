@@ -1,280 +1,228 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { baldrigeData } from '@/lib/baldrige-data';
-
-interface BaldrigeResponse {
-  itemCode: string;
-  text: string;
-  response: string;
-}
+import { useSession } from 'next-auth/react';
+import { useEffect, useState } from 'react';
 
 export default function BaldrigePage() {
   const router = useRouter();
-  const [currentCategoryIndex, setCurrentCategoryIndex] = useState(0);
-  const [currentItemIndex, setCurrentItemIndex] = useState(0);
-  const [responses, setResponses] = useState<Record<string, string>>({});
-  const [completedItems, setCompletedItems] = useState<Set<string>>(new Set());
-  const [showOrgProfile, setShowOrgProfile] = useState(true);
+  const { data: session, status } = useSession();
+  const [hasAccessKey, setHasAccessKey] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  const categories = baldrigeData.categories;
-  const orgProfile = baldrigeData["organizational-profile"];
+  useEffect(() => {
+    // Check for access key authentication in localStorage
+    const storedUser = localStorage.getItem('user');
+    const storedOrg = localStorage.getItem('organization');
+    const storedTypes = localStorage.getItem('assessmentTypes');
 
-  const currentCategory = categories[currentCategoryIndex];
-  const currentItem = currentCategory?.items[currentItemIndex];
+    if (storedUser && storedOrg && storedTypes) {
+      const types = JSON.parse(storedTypes);
+      if (types.includes('BALDRIGE')) {
+        setHasAccessKey(true);
+      }
+    }
+    setLoading(false);
+  }, []);
 
-  const handleResponseChange = (itemCode: string, value: string) => {
-    setResponses(prev => ({ ...prev, [itemCode]: value }));
-  };
-
-  const handleItemComplete = () => {
-    if (!currentItem) return;
-
-    const allQuestionsAnswered = currentItem.questions.every(
-      q => responses[q.itemCode]?.trim()
-    );
-
-    if (!allQuestionsAnswered) {
-      alert('Please answer all questions before proceeding.');
+  const startAssessment = () => {
+    // If user has access key, allow them to proceed
+    if (hasAccessKey) {
+      router.push('/baldrige/assessment');
       return;
     }
 
-    setCompletedItems(prev => new Set([...prev, currentItem.item]));
-
-    // Move to next item or category
-    if (currentItemIndex < currentCategory.items.length - 1) {
-      setCurrentItemIndex(currentItemIndex + 1);
-    } else if (currentCategoryIndex < categories.length - 1) {
-      setCurrentCategoryIndex(currentCategoryIndex + 1);
-      setCurrentItemIndex(0);
-    } else {
-      // Assessment complete
-      alert('Congratulations! You have completed the Baldrige Assessment.');
-      router.push('/dashboard');
+    // If authenticated via NextAuth, allow them to proceed
+    if (status === 'authenticated') {
+      router.push('/baldrige/assessment');
+      return;
     }
+
+    // Otherwise, redirect to signin
+    router.push('/auth/signin?callbackUrl=/baldrige/assessment');
   };
 
-  const handlePrevious = () => {
-    if (currentItemIndex > 0) {
-      setCurrentItemIndex(currentItemIndex - 1);
-    } else if (currentCategoryIndex > 0) {
-      setCurrentCategoryIndex(currentCategoryIndex - 1);
-      setCurrentItemIndex(categories[currentCategoryIndex - 1].items.length - 1);
-    }
-  };
-
-  const getTotalPoints = () => {
-    return categories.reduce((total, cat) =>
-      total + cat.items.reduce((catTotal, item) => catTotal + item.points, 0), 0
-    );
-  };
-
-  const getCompletedPoints = () => {
-    let points = 0;
-    categories.forEach(cat => {
-      cat.items.forEach(item => {
-        if (completedItems.has(item.item)) {
-          points += item.points;
-        }
-      });
-    });
-    return points;
-  };
-
-  if (showOrgProfile) {
+  if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8 px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-white rounded-lg shadow-lg p-8">
-            <div className="mb-6">
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                Baldrige Excellence Framework Assessment
-              </h1>
-              <p className="text-gray-600">
-                Total Points: 1,000 | Duration: 45-60 minutes
-              </p>
-            </div>
-
-            <div className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">
-                Organizational Profile
-              </h2>
-              <p className="text-gray-600 mb-6">
-                Before beginning the assessment, please provide information about your organization.
-                This helps contextualize your responses.
-              </p>
-
-              {orgProfile.map((section) => (
-                <div key={section.item} className="mb-8 border-l-4 border-emerald-500 pl-6">
-                  <h3 className="text-xl font-semibold text-gray-800 mb-4">
-                    {section.item}: {section.title}
-                  </h3>
-
-                  {section.questions.map((question) => (
-                    <div key={question.itemCode} className="mb-6">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        {question.itemCode}
-                      </label>
-                      <p className="text-gray-600 mb-3 text-sm">{question.text}</p>
-                      <textarea
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none"
-                        rows={4}
-                        value={responses[question.itemCode] || ''}
-                        onChange={(e) => handleResponseChange(question.itemCode, e.target.value)}
-                        placeholder="Enter your response..."
-                      />
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-
-            <div className="flex justify-between items-center">
-              <button
-                onClick={() => router.push('/')}
-                className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium"
-              >
-                Back to Home
-              </button>
-              <button
-                onClick={() => setShowOrgProfile(false)}
-                className="px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium"
-              >
-                Continue to Assessment
-              </button>
-            </div>
-          </div>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="max-w-4xl mx-auto">
-        {/* Progress Header */}
-        <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
-          <div className="flex justify-between items-center mb-4">
-            <h1 className="text-2xl font-bold text-gray-900">
-              Baldrige Excellence Framework Assessment
-            </h1>
-            <div className="text-right">
-              <p className="text-sm text-gray-600">Progress</p>
-              <p className="text-lg font-semibold text-emerald-600">
-                {getCompletedPoints()} / {getTotalPoints()} points
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-emerald-50 py-12 px-4">
+      <div className="max-w-5xl mx-auto">
+        {/* Hero Section */}
+        <div className="text-center mb-12">
+          <h1 className="text-5xl font-bold text-gray-900 mb-4">
+            Baldrige Excellence Framework
+          </h1>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            A comprehensive assessment tool to evaluate and improve your organization's performance
+            across all key dimensions of excellence.
+          </p>
+        </div>
+
+        {/* Assessment Overview Card */}
+        <div className="bg-white rounded-2xl shadow-xl overflow-hidden mb-8">
+          <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 p-8 text-white">
+            <h2 className="text-3xl font-bold mb-2">Assessment Overview</h2>
+            <p className="text-emerald-100">
+              The Baldrige Excellence Framework helps organizations improve their performance and achieve their goals.
+            </p>
+          </div>
+
+          <div className="p-8">
+            {/* Key Stats */}
+            <div className="grid md:grid-cols-3 gap-6 mb-8">
+              <div className="text-center p-6 bg-emerald-50 rounded-lg">
+                <div className="text-4xl font-bold text-emerald-600 mb-2">1,000</div>
+                <div className="text-gray-600">Total Points</div>
+              </div>
+              <div className="text-center p-6 bg-emerald-50 rounded-lg">
+                <div className="text-4xl font-bold text-emerald-600 mb-2">7</div>
+                <div className="text-gray-600">Categories</div>
+              </div>
+              <div className="text-center p-6 bg-emerald-50 rounded-lg">
+                <div className="text-4xl font-bold text-emerald-600 mb-2">45-60</div>
+                <div className="text-gray-600">Minutes</div>
+              </div>
+            </div>
+
+            {/* Categories */}
+            <div className="mb-8">
+              <h3 className="text-2xl font-bold text-gray-900 mb-6">Assessment Categories</h3>
+              <div className="space-y-4">
+                <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                  <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700 font-bold text-lg mr-4">
+                    1
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-gray-900 mb-1">Leadership (120 pts)</h4>
+                    <p className="text-sm text-gray-600">Senior leadership, governance, and societal contributions</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                  <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700 font-bold text-lg mr-4">
+                    2
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-gray-900 mb-1">Strategy (85 pts)</h4>
+                    <p className="text-sm text-gray-600">Strategy development and implementation</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                  <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700 font-bold text-lg mr-4">
+                    3
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-gray-900 mb-1">Customers (85 pts)</h4>
+                    <p className="text-sm text-gray-600">Customer expectations and engagement</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                  <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700 font-bold text-lg mr-4">
+                    4
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-gray-900 mb-1">Measurement, Analysis, and Knowledge Management (90 pts)</h4>
+                    <p className="text-sm text-gray-600">Performance measurement and organizational knowledge</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                  <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700 font-bold text-lg mr-4">
+                    5
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-gray-900 mb-1">Workforce (85 pts)</h4>
+                    <p className="text-sm text-gray-600">Workforce environment and engagement</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                  <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700 font-bold text-lg mr-4">
+                    6
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-gray-900 mb-1">Operations (85 pts)</h4>
+                    <p className="text-sm text-gray-600">Work processes and operational effectiveness</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                  <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700 font-bold text-lg mr-4">
+                    7
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-gray-900 mb-1">Results (450 pts)</h4>
+                    <p className="text-sm text-gray-600">Product, customer, workforce, leadership, and financial results</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* What to Expect */}
+            <div className="bg-emerald-50 rounded-lg p-6 mb-8">
+              <h3 className="text-xl font-bold text-gray-900 mb-4">What to Expect</h3>
+              <ul className="space-y-3 text-gray-700">
+                <li className="flex items-start">
+                  <svg className="w-6 h-6 text-emerald-600 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Comprehensive questions covering all aspects of organizational performance</span>
+                </li>
+                <li className="flex items-start">
+                  <svg className="w-6 h-6 text-emerald-600 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Automatic progress saving as you complete each section</span>
+                </li>
+                <li className="flex items-start">
+                  <svg className="w-6 h-6 text-emerald-600 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Ability to pause and resume at any time</span>
+                </li>
+                <li className="flex items-start">
+                  <svg className="w-6 h-6 text-emerald-600 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Detailed feedback and insights upon completion</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* CTA Button */}
+            <div className="text-center">
+              <button
+                onClick={startAssessment}
+                className="px-8 py-4 bg-emerald-600 text-white text-lg font-semibold rounded-lg hover:bg-emerald-700 transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all"
+              >
+                {hasAccessKey || status === 'authenticated' ? 'Start Assessment' : 'Sign In to Start Assessment'}
+              </button>
+              <p className="mt-4 text-sm text-gray-500">
+                You can save your progress and return anytime
               </p>
             </div>
           </div>
-
-          {/* Category Navigation */}
-          <div className="flex flex-wrap gap-2 mb-4">
-            {categories.map((cat, idx) => (
-              <button
-                key={cat.category}
-                onClick={() => {
-                  setCurrentCategoryIndex(idx);
-                  setCurrentItemIndex(0);
-                }}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  idx === currentCategoryIndex
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                {cat.category}. {cat.title}
-              </button>
-            ))}
-          </div>
-
-          {/* Progress Bar */}
-          <div className="w-full bg-gray-200 rounded-full h-2">
-            <div
-              className="bg-emerald-600 h-2 rounded-full transition-all duration-300"
-              style={{ width: `${(getCompletedPoints() / getTotalPoints()) * 100}%` }}
-            />
-          </div>
         </div>
 
-        {/* Current Item Assessment */}
-        {currentItem && (
-          <div className="bg-white rounded-lg shadow-lg p-8">
-            <div className="mb-6">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                    {currentItem.item}: {currentItem.title}
-                  </h2>
-                  <p className="text-sm text-gray-600">
-                    Category {currentCategory.category}: {currentCategory.title}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm text-gray-600">Points</p>
-                  <p className="text-xl font-bold text-emerald-600">{currentItem.points}</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Questions */}
-            <div className="space-y-6 mb-8">
-              {currentItem.questions.map((question) => (
-                <div key={question.itemCode} className="border-l-4 border-emerald-500 pl-6">
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    {question.itemCode}
-                  </label>
-                  <p className="text-gray-700 mb-4">{question.text}</p>
-                  <textarea
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none"
-                    rows={6}
-                    value={responses[question.itemCode] || ''}
-                    onChange={(e) => handleResponseChange(question.itemCode, e.target.value)}
-                    placeholder="Describe your organization's approach, deployment, and results for this criterion..."
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* Navigation Buttons */}
-            <div className="flex justify-between items-center pt-6 border-t">
-              <button
-                onClick={handlePrevious}
-                disabled={currentCategoryIndex === 0 && currentItemIndex === 0}
-                className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Previous
-              </button>
-
-              <div className="text-center">
-                <p className="text-sm text-gray-600">
-                  Item {currentItemIndex + 1} of {currentCategory.items.length} in Category {currentCategory.category}
-                </p>
-              </div>
-
-              <button
-                onClick={handleItemComplete}
-                className="px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium"
-              >
-                {currentItemIndex < currentCategory.items.length - 1
-                  ? 'Next Item'
-                  : currentCategoryIndex < categories.length - 1
-                  ? 'Next Category'
-                  : 'Complete Assessment'}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Assessment Info */}
-        <div className="mt-6 bg-emerald-50 rounded-lg p-6">
-          <h3 className="font-semibold text-emerald-900 mb-3">Assessment Guidelines:</h3>
-          <ul className="space-y-2 text-sm text-emerald-800">
-            <li>• Answer all questions thoroughly, providing specific examples from your organization</li>
-            <li>• Focus on describing your approach, deployment, and results for each criterion</li>
-            <li>• You can navigate between categories and items at any time</li>
-            <li>• Your progress is saved automatically</li>
-            <li>• Total assessment time: 45-60 minutes</li>
-          </ul>
+        {/* Additional Info */}
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-3">About the Baldrige Framework</h3>
+          <p className="text-gray-600 text-sm leading-relaxed">
+            The Baldrige Excellence Framework provides a systems approach to organizational performance management.
+            It helps organizations improve, become more competitive, and achieve sustainability. The framework addresses
+            all aspects of organizational management in an integrated way, leading to better results and long-term success.
+          </p>
         </div>
       </div>
     </div>
